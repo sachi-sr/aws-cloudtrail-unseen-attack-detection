@@ -277,6 +277,7 @@ def run_experiment() -> dict:
         unseen_subset["y_true"],
         unseen_subset["indices"],
         model_predictions,
+        model_scores,
     )
 
     scenario_results_df = evaluate_individual_scenarios(

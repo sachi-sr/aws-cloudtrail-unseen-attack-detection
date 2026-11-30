@@ -1,0 +1,43 @@
+Model,Attack,Total Events,Detected,Missed,Recall,Threshold
+Logistic Regression,MassPutMultipleBuckets,542,542,0,1.0,0.5
+Logistic Regression,MassPutSingleBucket,520,520,0,1.0,0.5
+Logistic Regression,MassDeleteMultipleBuckets,510,510,0,1.0,0.5
+Logistic Regression,MassDeleteSingleBucket,302,302,0,1.0,0.5
+Logistic Regression,AnonymousS3PentestWeirdAPIs,25,25,0,1.0,0.5
+Logistic Regression,FullPersistenceCreationChain,10,10,0,1.0,0.5
+Logistic Regression,RootFederationTokenGeneration,1,1,0,1.0,0.5
+Random Forest,MassPutMultipleBuckets,542,20,522,0.03690036900369004,0.5
+Random Forest,MassPutSingleBucket,520,11,509,0.021153846153846155,0.5
+Random Forest,MassDeleteMultipleBuckets,510,0,510,0.0,0.5
+Random Forest,MassDeleteSingleBucket,302,0,302,0.0,0.5
+Random Forest,AnonymousS3PentestWeirdAPIs,25,18,7,0.72,0.5
+Random Forest,FullPersistenceCreationChain,10,1,9,0.1,0.5
+Random Forest,RootFederationTokenGeneration,1,0,1,0.0,0.5
+XGBoost,MassPutMultipleBuckets,542,0,542,0.0,0.5
+XGBoost,MassPutSingleBucket,520,0,520,0.0,0.5
+XGBoost,MassDeleteMultipleBuckets,510,0,510,0.0,0.5
+XGBoost,MassDeleteSingleBucket,302,0,302,0.0,0.5
+XGBoost,AnonymousS3PentestWeirdAPIs,25,5,20,0.2,0.5
+XGBoost,FullPersistenceCreationChain,10,0,10,0.0,0.5
+XGBoost,RootFederationTokenGeneration,1,0,1,0.0,0.5
+Isolation Forest - Original,MassPutMultipleBuckets,542,0,542,0.0,-0.050281978207154354
+Isolation Forest - Original,MassPutSingleBucket,520,0,520,0.0,-0.050281978207154354
+Isolation Forest - Original,MassDeleteMultipleBuckets,510,0,510,0.0,-0.050281978207154354
+Isolation Forest - Original,MassDeleteSingleBucket,302,0,302,0.0,-0.050281978207154354
+Isolation Forest - Original,AnonymousS3PentestWeirdAPIs,25,0,25,0.0,-0.050281978207154354
+Isolation Forest - Original,FullPersistenceCreationChain,10,0,10,0.0,-0.050281978207154354
+Isolation Forest - Original,RootFederationTokenGeneration,1,0,1,0.0,-0.050281978207154354
+Isolation Forest - Benign Only,MassPutMultipleBuckets,542,500,42,0.922509225092251,-0.050281978207154354
+Isolation Forest - Benign Only,MassPutSingleBucket,520,0,520,0.0,-0.050281978207154354
+Isolation Forest - Benign Only,MassDeleteMultipleBuckets,510,500,10,0.9803921568627451,-0.050281978207154354
+Isolation Forest - Benign Only,MassDeleteSingleBucket,302,0,302,0.0,-0.050281978207154354
+Isolation Forest - Benign Only,AnonymousS3PentestWeirdAPIs,25,0,25,0.0,-0.050281978207154354
+Isolation Forest - Benign Only,FullPersistenceCreationChain,10,0,10,0.0,-0.050281978207154354
+Isolation Forest - Benign Only,RootFederationTokenGeneration,1,0,1,0.0,-0.050281978207154354
+One-Class SVM,MassPutMultipleBuckets,542,542,0,1.0,4.773408054076135
+One-Class SVM,MassPutSingleBucket,520,520,0,1.0,4.773408054076135
+One-Class SVM,MassDeleteMultipleBuckets,510,510,0,1.0,4.773408054076135
+One-Class SVM,MassDeleteSingleBucket,302,302,0,1.0,4.773408054076135
+One-Class SVM,AnonymousS3PentestWeirdAPIs,25,25,0,1.0,4.773408054076135
+One-Class SVM,FullPersistenceCreationChain,10,10,0,1.0,4.773408054076135
+One-Class SVM,RootFederationTokenGeneration,1,1,0,1.0,4.773408054076135

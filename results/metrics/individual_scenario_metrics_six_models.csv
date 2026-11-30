@@ -1,0 +1,8 @@
+Attack_Scenario,Total_Events,Logistic Regression_Detected,Logistic Regression_Missed,Logistic Regression_Recall,Random Forest_Detected,Random Forest_Missed,Random Forest_Recall,XGBoost_Detected,XGBoost_Missed,XGBoost_Recall,Isolation Forest - Original_Detected,Isolation Forest - Original_Missed,Isolation Forest - Original_Recall,Isolation Forest - Benign Only_Detected,Isolation Forest - Benign Only_Missed,Isolation Forest - Benign Only_Recall,One-Class SVM_Detected,One-Class SVM_Missed,One-Class SVM_Recall
+MassPutMultipleBuckets,542,542,0,1.0,20,522,0.03690036900369004,0,542,0.0,0,542,0.0,500,42,0.922509225092251,542,0,1.0
+MassPutSingleBucket,520,520,0,1.0,11,509,0.021153846153846155,0,520,0.0,0,520,0.0,0,520,0.0,520,0,1.0
+MassDeleteMultipleBuckets,510,510,0,1.0,0,510,0.0,0,510,0.0,0,510,0.0,500,10,0.9803921568627451,510,0,1.0
+MassDeleteSingleBucket,302,302,0,1.0,0,302,0.0,0,302,0.0,0,302,0.0,0,302,0.0,302,0,1.0
+AnonymousS3PentestWeirdAPIs,25,25,0,1.0,18,7,0.72,5,20,0.2,0,25,0.0,0,25,0.0,25,0,1.0
+FullPersistenceCreationChain,10,10,0,1.0,1,9,0.1,0,10,0.0,0,10,0.0,0,10,0.0,10,0,1.0
+RootFederationTokenGeneration,1,1,0,1.0,0,1,0.0,0,1,0.0,0,1,0.0,0,1,0.0,1,0,1.0

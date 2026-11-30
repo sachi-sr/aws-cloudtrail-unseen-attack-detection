@@ -93,39 +93,121 @@ def create_unseen_evaluation_subset(
     }
 
 
+
 def evaluate_unseen_models(
     unseen_y_true,
     unseen_indices,
-    model_predictions: dict,
-) -> pd.DataFrame:
-    """Evaluate model predictions on benign plus unseen attack events."""
+    model_predictions,
+    model_scores=None,
+):
+    """
+    Evaluate models on the unseen-attack subset.
 
-    unseen_results = []
+    Parameters
+    ----------
+    unseen_y_true : array-like
+        Actual labels for the unseen evaluation subset.
+
+    unseen_indices : array-like
+        Indices identifying benign and unseen attack records
+        in the complete test dataset.
+
+    model_predictions : dict
+        Dictionary mapping model names to predictions for the
+        complete test dataset.
+
+    model_scores : dict, optional
+        Dictionary mapping model names to anomaly/confidence
+        scores for the complete test dataset. Scores are used
+        to calculate ROC-AUC and PR-AUC.
+    """
+    import numpy as np
+
+    from src.evaluation.metrics import (
+        evaluate_model,
+        build_metrics_dataframe,
+    )
+
+    unseen_y_true = np.asarray(unseen_y_true)
+    unseen_indices = np.asarray(unseen_indices, dtype=int)
+
+    if unseen_indices.ndim != 1:
+        raise ValueError("unseen_indices must be one-dimensional.")
+
+    if len(unseen_indices) == 0:
+        raise ValueError("The unseen evaluation subset is empty.")
+
+    if len(unseen_y_true) != len(unseen_indices):
+        raise ValueError(
+            "unseen_y_true and unseen_indices must have equal lengths."
+        )
+
+    if np.any(unseen_indices < 0):
+        raise ValueError("unseen_indices cannot contain negative values.")
+
+    if model_scores is not None:
+      missing_scores = set(model_predictions) - set(model_scores)
+      extra_scores = set(model_scores) - set(model_predictions)
+
+    if missing_scores:
+        raise ValueError(
+            f"Missing score arrays for models: {sorted(missing_scores)}"
+        )
+
+    if extra_scores:
+        raise ValueError(
+            f"Score arrays provided for unknown models: {sorted(extra_scores)}"
+        )
+    results = []
 
     for model_name, predictions in model_predictions.items():
         predictions = np.asarray(predictions)
 
-        if len(predictions) <= np.max(unseen_indices):
+        if predictions.ndim != 1:
             raise ValueError(
-                f"{model_name} predictions do not cover all test records."
+                f"Predictions for {model_name} must be one-dimensional."
             )
 
-        subset_predictions = predictions[unseen_indices]
+        if np.max(unseen_indices) >= len(predictions):
+            raise ValueError(
+                f"Predictions for {model_name} do not cover all "
+                "unseen evaluation indices."
+            )
+
+        unseen_predictions = predictions[unseen_indices]
+
+        unseen_scores = None
+
+        if model_scores is not None and model_name in model_scores:
+            scores = np.asarray(model_scores[model_name], dtype=float)
+
+            if scores.ndim != 1:
+                raise ValueError(
+                    f"Scores for {model_name} must be one-dimensional."
+                )
+
+            if np.max(unseen_indices) >= len(scores):
+                raise ValueError(
+                    f"Scores for {model_name} do not cover all "
+                    "unseen evaluation indices."
+                )
+            if len(scores) != len(predictions):
+             raise ValueError(
+                f"Prediction and score lengths do not match for {model_name}."
+               )
+            unseen_scores = scores[unseen_indices]
 
         result = evaluate_model(
-            model_name,
-            unseen_y_true,
-            subset_predictions,
+            model_name=model_name,
+            y_true=unseen_y_true,
+            y_pred=unseen_predictions,
+            y_score=unseen_scores,
         )
 
-        unseen_results.append(result)
+        results.append(result)
 
-    results_df = pd.DataFrame(unseen_results)
+    return build_metrics_dataframe(results)
 
-    print("\nUNSEEN ATTACK EVALUATION")
-    print(results_df.round(4).to_string(index=False))
-
-    return results_df
 
 
 def evaluate_individual_scenarios(

@@ -41,13 +41,14 @@ from src.evaluation.export_generalization import (
 )
 
 
+
 SCORE_COLUMN_MAP = {
     "Logistic Regression": "logistic_regression_score",
     "Random Forest": "random_forest_score",
     "XGBoost": "xgboost_score",
-    "Isolation Forest - Original": "isolation_forest_original_score",
-    "Isolation Forest - Benign Only": "isolation_forest_benign_only_score",
-    "One-Class SVM": "one_class_svm_score",
+    "Isolation Forest - Original": "isolation_forest_-_original_score",
+    "Isolation Forest - Benign Only": "isolation_forest_-_benign_only_score",
+    "One-Class SVM": "one-class_svm_score",
 }
 
 

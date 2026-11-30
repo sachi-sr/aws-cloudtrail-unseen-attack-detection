@@ -25,13 +25,47 @@ def create_evaluation_masks(
             f"Test data is missing columns: {sorted(missing)}"
         )
 
-    benign_mask = test_df["label"].eq(0).to_numpy()
+    # Validate attack scenario definitions.
+    seen_attacks = set(seen_attacks)
+    unseen_attacks = set(unseen_attacks)
+
+    if not seen_attacks or not unseen_attacks:
+        raise ValueError(
+            "Seen and unseen attack scenario lists cannot be empty."
+        )
+
+    if seen_attacks & unseen_attacks:
+        raise ValueError(
+            "Seen and unseen attack scenario definitions overlap: "
+            f"{sorted(seen_attacks & unseen_attacks)}"
+        )
+
+    # Validate binary labels.
+    labels = pd.to_numeric(
+        test_df["label"], errors="raise"
+    ).to_numpy()
+
+    if not np.all(np.isin(labels, [0, 1])):
+        raise ValueError(
+            "Test labels must contain only binary values (0 and 1)."
+        )
+
+    y = labels.astype(int)
+
+    # Create evaluation masks.
+    benign_mask = y == 0
     seen_mask = test_df["attack_name"].isin(seen_attacks).to_numpy()
     unseen_mask = test_df["attack_name"].isin(unseen_attacks).to_numpy()
+    malicious_mask = y == 1
 
-    if not (len(benign_mask) == len(seen_mask) == len(unseen_mask)):
-        raise ValueError("Evaluation masks have inconsistent lengths.")
+    if not (
+        len(benign_mask) == len(seen_mask) == len(unseen_mask)
+    ):
+        raise ValueError(
+            "Evaluation masks have inconsistent lengths."
+        )
 
+    # Check mask overlaps.
     if np.any(benign_mask & seen_mask):
         raise ValueError("Benign and seen masks overlap.")
 
@@ -41,34 +75,60 @@ def create_evaluation_masks(
     if np.any(seen_mask & unseen_mask):
         raise ValueError("Seen and unseen masks overlap.")
 
-    y = test_df["label"].astype(int).to_numpy()
-
+    # Verify attack labels.
     if not np.all(y[seen_mask] == 1):
-        raise ValueError("Seen attack records contain non-attack labels.")
+        raise ValueError(
+            "Seen attack records contain non-attack labels."
+        )
 
     if not np.all(y[unseen_mask] == 1):
-        raise ValueError("Unseen attack records contain non-attack labels.")
+        raise ValueError(
+            "Unseen attack records contain non-attack labels."
+        )
 
+    # Reject malicious records not classified as seen or unseen.
+    classified_attack_mask = seen_mask | unseen_mask
+    unclassified_mask = malicious_mask & ~classified_attack_mask
+
+    if np.any(unclassified_mask):
+        unknown_scenarios = (
+            test_df.loc[unclassified_mask, "attack_name"]
+            .fillna("<missing attack_name>")
+            .unique()
+            .tolist()
+        )
+
+        raise ValueError(
+            "Found malicious test records that are not classified "
+            "as seen or unseen attacks. "
+            f"Unexpected scenarios: {unknown_scenarios}"
+        )
+
+    # Verify that all expected scenarios are present.
     unseen_present = set(
         test_df.loc[unseen_mask, "attack_name"].dropna().unique()
     )
+
     seen_present = set(
         test_df.loc[seen_mask, "attack_name"].dropna().unique()
     )
 
-    missing_unseen = set(unseen_attacks) - unseen_present
-    missing_seen = set(seen_attacks) - seen_present
+    missing_unseen = unseen_attacks - unseen_present
+    missing_seen = seen_attacks - seen_present
 
     if missing_unseen:
         raise ValueError(
-            f"Unseen scenarios missing from test data: {sorted(missing_unseen)}"
+            "Unseen scenarios missing from test data: "
+            f"{sorted(missing_unseen)}"
         )
 
     if missing_seen:
         raise ValueError(
-            f"Seen scenarios missing from test data: {sorted(missing_seen)}"
+            "Seen scenarios missing from test data: "
+            f"{sorted(missing_seen)}"
         )
 
+    # Construct evaluation subsets.
     unseen_eval_mask = benign_mask | unseen_mask
     seen_eval_mask = benign_mask | seen_mask
 
@@ -131,6 +191,7 @@ def evaluate_seen_unseen_generalization(
     rows = []
 
     for model_name, scores in model_scores.items():
+
         if model_name not in model_thresholds:
             raise KeyError(
                 f"No threshold configured for {model_name}."
