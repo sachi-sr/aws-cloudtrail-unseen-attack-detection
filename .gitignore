@@ -1,0 +1,70 @@
+
+# PYTHON ENVIRONMENT
+
+
+__pycache__/
+*.py[cod]
+*.pyo
+
+.venv/
+venv/
+env/
+
+
+# JUPYTER NOTEBOOKS
+
+
+.ipynb_checkpoints/
+
+
+# DATASETS - DO NOT UPLOAD
+
+
+data/raw/*
+data/extracted/*
+data/processed/*
+
+# Preserve directory placeholders
+!data/raw/.gitkeep
+!data/extracted/.gitkeep
+!data/processed/.gitkeep
+
+# TRAINED MODELS
+
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.onnx
+
+results/models/*
+
+# GENERATED RESULTS
+
+
+results/predictions/*
+
+
+# ENVIRONMENT VARIABLES / SECRETS
+
+
+.env
+.env.*
+!.env.example
+
+
+# EDITORS AND OPERATING SYSTEM
+
+
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
+# TEMPORARY FILES
+
+
+*.tmp
+*.log
+*.bak
