@@ -6,7 +6,7 @@ Includes directory inspection, metadata analysis,
 attack-scenario validation, data-quality checks,
 and exploratory data visualizations.
 """
-
+import json
 from pathlib import Path
 from collections import Counter
 import json
@@ -206,7 +206,18 @@ def analyze_data_quality(df: pd.DataFrame) -> dict:
     print("-" * 50)
 
     # Identify exact duplicate rows.
-    exact_duplicates = int(df.duplicated().sum())
+    # Convert each complete row to a stable JSON string.
+    # This supports nested dictionaries and lists in CloudTrail records.
+    row_fingerprints = df.apply(
+        lambda row: json.dumps(
+            row.to_dict(),
+            sort_keys=True,
+            default=str
+        ),
+        axis=1
+    )
+
+    exact_duplicates = int(row_fingerprints.duplicated().sum())
 
     # Identify duplicate event IDs, if the column exists.
     if "eventID" in df.columns:
